@@ -2,6 +2,9 @@
 # EXERCICIS (excepcions)
 # Tots els textos d'entrada es proporcionen per evitar entrada interactiva.
 ###
+import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 # Exercici 1 - Bàsic. Conversió segura de tensions
 # Per a cada text de tensions, intenta convertir-lo amb float.
@@ -11,11 +14,13 @@
 # Cas límit: '0' és una mesura vàlida.
 tensions = ["3.3", "avaria", "0"]
 # TODO: escriu el bucle i el tractament de ValueError.
-for idx, tensio in enumerate(tensions):
-    try:
-        float(tensio)
-    except ValueError:
-        print(f"Tensió {idx+1} incorrecta")
+def mostrar_tensions(tensions):  
+    for idx, tensio in enumerate(tensions):
+        try:
+            float(tensio)
+            print(tensio)
+        except ValueError:
+            print(f"Tensió {idx+1} incorrecta")
 # Exercici 2 - Bàsic. Humitat amb contracte
 # Defineix validar_humitat(text) que retorni un float finit dins [0, 100].
 # Genera ValueError per a text no numèric, valors no finits o fora de rang.
@@ -26,20 +31,10 @@ for idx, tensio in enumerate(tensions):
 entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # TODO: defineix la funció i mostra resultats o un missatge de rebuig.
 def validar_humitat(text):
-    new_text = []
-    for value in text:
-        try:
-            humitat = float(value)
-            if(humitat>=0 and humitat<=100):
-                paquet=humitat
-            else:
-                paquet=ValueError
-        except ValueError:
-            paquet=ValueError
-        new_text.append(paquet)
-    return new_text
-    
-print(validar_humitat(entrades_humitat))
+    humitat = float(text)
+    if not math.isfinite(humitat) or humitat < 0 or humitat > 100:
+        raise ValueError("Humitat incorrecta")
+    return humitat
     
 # Exercici 3 - Intermedi. Fitxer absent i finalització
 # Dins de TemporaryDirectory crea només una ruta a 'absent.txt' amb Path.
@@ -51,7 +46,16 @@ print(validar_humitat(entrades_humitat))
 # Sortida esperada: T1=21.5 / Intent acabat.
 # Mantén tots els fitxers dins de la carpeta temporal.
 # TODO: importa Path i TemporaryDirectory i prova els dos camins.
-
+def mostra_fitxer(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as fitxer:
+            contingut = fitxer.read()
+    except FileNotFoundError:
+        print("Fitxer absent")
+    else: 
+        print(contingut)  
+    finally:
+        print("Intent acabat")
 
 # Exercici 4 - Repte opcional. Filtrar lectures de temperatura
 # Defineix filtrar_temperatures(textos) que retorni (valides, rebutjades).
@@ -62,3 +66,55 @@ print(validar_humitat(entrades_humitat))
 # Amb [] ha de retornar ([], 0). Amb ['nan', 'inf'] ha de retornar ([], 2).
 textos = ["-40", "21.5", "85", "86", "avaria", "nan"]
 # TODO: captura ValueError per cada lectura i continua amb les següents.
+def validar_temperatura(text):
+    try:
+        temperatura = float(text)
+    except (TypeError, ValueError):
+        raise ValueError
+
+    if not math.isfinite(temperatura) or temperatura < -40 or temperatura > 85:
+        raise ValueError
+
+    return temperatura
+
+def filtrar_temperatures(textos):
+    valides=[]
+    rebutjades=0
+    for text in textos:
+        try:
+            temperatura = validar_temperatura(text)
+        except ValueError:
+            rebutjades += 1
+        else:
+            valides.append(temperatura)
+    return valides, rebutjades
+
+
+
+def main ():
+    print("Exercici 1:")
+    mostrar_tensions(tensions)
+
+    print("Exercici 2:")
+    for idx, humitat in enumerate(entrades_humitat):
+        try:
+            print(f"{idx}. {validar_humitat(humitat)}")
+        except ValueError:
+            print(f"{idx}. Rebutjada")
+
+    print("Excercici 3:")
+    with TemporaryDirectory() as carpeta:
+        ruta = Path(carpeta) / "absent.txt"
+        mostra_fitxer(ruta);
+        with open(ruta, "w", encoding="utf-8") as fitxer:
+            fitxer.write("T1=21.5")
+        mostra_fitxer(ruta)
+
+    print("Excercici 4:")
+    print(filtrar_temperatures([]))
+    print(filtrar_temperatures(textos))
+    print(filtrar_temperatures(["nan", "inf"]))
+
+
+if __name__ == "__main__":
+    main()
