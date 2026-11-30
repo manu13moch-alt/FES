@@ -98,6 +98,21 @@ def filtrar_temperatures(ruta_origen, ruta_desti, llindar):
 # Entrada, "18.5\n25.7\n27.3\n20.5\n". Arrodoneix la mitjana a un decimal.
 # El fitxer buit ha de produir només:
 # "Nombre de lectures: 0\nNo hi ha dades per resumir.\n"
+entrada = "18.5\n25.7\n27.3\n20.5\n"
+def crear_resum(ruta_origen,ruta_resum):
+    temperatures = llegir_valides(ruta_origen)
+    max=temperatures[0]
+    min=temperatures[0]
+    suma=0
+    for temperatura in temperatures:
+        suma += temperatura
+        if temperatura > max:
+            max = temperatura
+        if temperatura < min:
+            min = temperatura
+    mitjana = round(suma / len(temperatures))
+    desar_missatge(ruta_resum, f"Nombre de lectures: {len(temperatures)}\nMínima: {min} °C\nMàxima: {max} °C\nMitjana {mitjana} °C\n")
+
 
 def main():
     with TemporaryDirectory() as carpeta:
@@ -138,9 +153,11 @@ def main():
         print(filtrar_temperatures(ruta_o,ruta_d,llindar_temperatures))
 
         print("Exercici 6:")
-
-        
-
+        ruta_o = Path(carpeta) / "prova.txt"
+        ruta_d
+        desar_missatge(ruta_o, entrada)
+        crear_resum(ruta_o, ruta_d)
+        print(llegir_missatge(ruta_d))
 
 if __name__ == "__main__":
     main()
