@@ -44,6 +44,18 @@ def comptar_lectures(ruta):
 # Entrada, "20.0\nerror\n\n22.0\n". Sortida, [20.0, 22.0].
 # Cas límit, totes les línies invàlides o buides han de retornar [].
 contingut_amb_error = "20.0\nerror\n\n22.0\n"
+cas_limit = ""
+def llegir_valides(ruta):
+    valides=[]
+    with open(ruta, "r",encoding="utf-8") as fitxer:
+        for linia in fitxer:
+            try:
+                numero = float(linia)
+                valides.append(numero)
+            except ValueError:
+                continue
+    return valides
+
 
 # Exercici 4 - Repte opcional - Registre acumulatiu
 # Implementa afegir_esdeveniment(ruta, missatge) amb mode a.
@@ -53,6 +65,9 @@ contingut_amb_error = "20.0\nerror\n\n22.0\n"
 # la lectura completa ha de donar "Inici\nAturada\n".
 # Repetir "Inici" ha d'afegir una tercera línia, conservant les dues anteriors.
 esdeveniments = ["Inici", "Aturada"]
+def afegir_esdeveniment(ruta, missatge):
+    with open(ruta, "a", encoding="utf-8") as fitxer:
+        fitxer.write(missatge+"\n")
 
 # Exercici 5 - Intermedi - Filtrar temperatures
 # Implementa filtrar_temperatures(ruta_origen, ruta_desti, llindar).
@@ -63,6 +78,18 @@ esdeveniments = ["Inici", "Aturada"]
 # Si cap temperatura supera el llindar, el fitxer de destí ha d'existir buit.
 temperatures_per_filtrar = "18.5\n25.7\n27.3\n20.5\n"
 llindar_temperatures = 25.0
+def filtrar_temperatures(ruta_origen, ruta_desti, llindar):
+    temperatures_filtrades=[]
+    temperatures = llegir_valides(ruta_origen)
+    for temperatura in temperatures:
+        if temperatura>=llindar:
+            temperatures_filtrades.append(temperatura)
+    with open(ruta_desti, "w", encoding="utf-8") as fitxer:
+        for temperatura in temperatures_filtrades:
+            fitxer.write(f"{temperatura}")
+    return temperatures_filtrades
+
+
 
 # Exercici 6 - Intermedi - Crear un resum d'un fitxer
 # Implementa crear_resum(ruta_origen, ruta_resum).
@@ -73,14 +100,14 @@ llindar_temperatures = 25.0
 # "Nombre de lectures: 0\nNo hi ha dades per resumir.\n"
 
 def main():
-    print("Excercici 1:")
     with TemporaryDirectory() as carpeta:
+        print("Excercici 1:")
         ruta = Path(carpeta) / "prova.txt"
         desar_missatge(ruta,missatge_inicial)
         text=llegir_missatge(ruta)
         print(text)
-    print("Excercici 2:")
-    with TemporaryDirectory() as carpeta:
+
+        print("Excercici 2:")
         ruta = Path(carpeta) / "prova.txt"
         desar_missatge(ruta,contingut_registre)
         numero_lectures=comptar_lectures(ruta)
@@ -88,7 +115,31 @@ def main():
         desar_missatge(ruta,"")
         numero_lectures=comptar_lectures(ruta)
         print(f"S'han efectuat {numero_lectures} lectures")
+    
+        print("Excercici 3:")
+        ruta = Path(carpeta) / "prova.txt"
+        desar_missatge(ruta,contingut_amb_error)
+        valors_valids = llegir_valides(ruta)
+        print(valors_valids)
+        desar_missatge(ruta,cas_limit)
+        print(llegir_valides(ruta))
 
+        print("Excercici 4:")
+        ruta = Path(carpeta) / "prova.txt"
+        for text in esdeveniments:
+            afegir_esdeveniment(ruta, text)
+        afegir_esdeveniment(ruta,"Inici")
+        print(llegir_missatge(ruta))
+
+        print("Excercici 5:")
+        ruta_o = Path(carpeta) / "origen.txt"
+        ruta_d = Path(carpeta) / "desti.txt"
+        desar_missatge(ruta_o,temperatures_per_filtrar)
+        print(filtrar_temperatures(ruta_o,ruta_d,llindar_temperatures))
+
+        print("Exercici 6:")
+
+        
 
 
 if __name__ == "__main__":
