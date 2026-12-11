@@ -35,14 +35,18 @@ lectures = [
     {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
     {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
 ]
+
 def sensors_en_alerta(ruta,llindar):
-      with open(ruta, "r", encoding="utf-8") as fitxer:
-            lector=csv.DictReader(fitxer)
-            for fila in lector
-                if fila["valor"] <= llindar:
-                  continue
-                else:
-                
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        lector=csv.DictReader(fitxer)
+        sensors_alerta=[]
+        for fila in lector:
+            if float(fila["valor"]) < llindar:
+                continue
+            else:
+                sensors_alerta.append(fila["sensor"])
+    return sensors_alerta
+    
             
       
 
@@ -55,7 +59,18 @@ def sensors_en_alerta(ruta,llindar):
 lectures_amb_coma = [
     {"sensor": "Sala, nord", "valor": 19.5, "unitat": "°C"},
 ]
-
+def desar_lectures(ruta, lectures):
+    with open(ruta, "w", encoding="utf-8") as fitxer:
+        escriptor = csv.DictWriter(fitxer, fieldnames=["sensor", "valor", "unitat"])
+        escriptor.writeheader()
+        escriptor.writerows(lectures)
+    
+def recuperar_lectures(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        lectures = list(csv.DictReader(fitxer))
+    for lectura in lectures:
+        lectura["valor"] = float(lectura["valor"])
+    return lectures
 # Exercici 4 - Repte opcional - Capçalera incorrecta
 # Implementa llegir_amb_capcalera_validada(ruta).
 # Exigeix exactament sensor,valor,unitat en aquest ordre.
@@ -65,20 +80,41 @@ lectures_amb_coma = [
 # Entrada "nom,valor\nT1,20\n" genera ValueError.
 # Entrada "sensor,valor,unitat\n" retorna []. Fitxer buit genera ValueError.
 capcalera_incorrecta = "nom,valor\nT1,20\n"
+def llegir_amb_capcalera_validada(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        lector = csv.DictReader(fitxer)
+        if lector.fieldnames != ["sensor","valor","unitat"]:
+            raise ValueError
+        lectures = list(lector)
+    for lectura in lectures:
+        lectura["valor"] = float(lectura["valor"])
+    return lectures
 
 def main():
-      with TemporaryDirectory() as carpeta:
-            print("Exercici 1:")
-            ruta = Path(carpeta) / "prova.csv"
-            desar_tensions(ruta,tensions)
-            print(llegir_csv(ruta))
-            desar_tensions(ruta,[])
-            print(llegir_csv(ruta))
+    with TemporaryDirectory() as carpeta:
+        print("Exercici 1:")
+        ruta = Path(carpeta) / "prova.csv"
+        desar_tensions(ruta,tensions)
+        print(llegir_csv(ruta))
+        desar_tensions(ruta,[])
+        print(llegir_csv(ruta))
 
-            print("\nExcercici 2:")
+        print("\nExcercici 2:")
+        desar_lectures(ruta,lectures)
+        print(sensors_en_alerta(ruta,25))
 
+        print("\nExercici 3:")
+        desar_lectures(ruta,lectures_amb_coma)
+        print(recuperar_lectures(ruta))
 
-
-
+        print("\nExcercici 4:")
+        print(llegir_amb_capcalera_validada(ruta))  # []
+        for contingut in ["nom,valor\nT1,20\n", ""]:
+            with open(ruta, "w", encoding="utf-8") as fitxer:
+                fitxer.write(contingut)
+            try:
+                llegir_amb_capcalera_validada(ruta)
+            except ValueError:
+                print("Capçalera incorrecta detectada.")
 if __name__ == "__main__":
       main()
