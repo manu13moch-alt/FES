@@ -48,7 +48,7 @@ class Sensor:
 # Mostra els sis resultats, cadascun en una línia.
 # Sortida esperada. 24.0, 22.0, None, None, 0, 0.0 en aquest ordre.
 # Cas límit. Una lectura única té com a mitjana el seu propi valor.
-    def ulitma_lectura(self):
+    def ultima_lectura(self):
         if not self.lectures:
             return None
         return self.lectures[-1]
@@ -90,13 +90,13 @@ def main():
         except ValueError:
             print("lectura rebutjada")
     print("Exercici 3:\n")
-    print(temperatura.ulitma_lectura())
+    print(temperatura.ultima_lectura())
     print(temperatura.mitjana())
     tensio = Sensor("V1", "V")
-    print(tensio.ulitma_lectura())
+    print(tensio.ultima_lectura())
     print(tensio.mitjana())
     tensio.registrar(0)
-    print(tensio.ulitma_lectura())
+    print(tensio.ultima_lectura())
     print(tensio.mitjana())
 
 

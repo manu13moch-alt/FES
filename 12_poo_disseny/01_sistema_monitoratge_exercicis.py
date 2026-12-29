@@ -1,0 +1,142 @@
+###
+# EXERCICIS - Disseny i composició
+# Construeix la classe SistemaMonitoratge progressivament als exercicis 1-3.
+# Reutilitza o copia la classe Sensor del bloc 11 o del material de teoria.
+# Sensor té nom, unitat, registrar(valor) i ultima_lectura().
+###
+from math import isfinite
+
+class Sensor:
+    
+    def __init__(self,nom,unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.lectures = []
+
+    def registrar(self, valor):
+        """Valida una lectura abans d'afegir-la a l'històric."""
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            raise ValueError("La lectura ha de ser un nombre.")
+        if isinstance(valor, float) and not isfinite(valor):
+            raise ValueError("La lectura ha de ser finita.")
+        self.lectures.append(valor)
+
+    def ultima_lectura(self):
+        if not self.lectures:
+            return None
+        return self.lectures[-1]
+
+    def mitjana(self):
+        if not self.lectures:
+            return None
+        suma=0
+        for valor in self.lectures:
+            suma += valor
+        return (suma / len(self.lectures))
+
+
+# Exercici 1 - Bàsic - Organitzar sensors
+# Dissenya SistemaMonitoratge amb un diccionari sensors inicialment buit.
+# Implementa afegir_sensor(sensor), amb el nom del sensor com a clau.
+# Si el nom ja existeix, llança ValueError i conserva el sensor original.
+# Afegeix Sensor("T1", "°C") i Sensor("H1", "%").
+# Mostra list(sistema.sensors). Sortida esperada. ['T1', 'H1']
+# Intenta afegir un segon T1, captura ValueError i mostra Nom duplicat.
+# Cas límit. El sistema acabat de crear té zero sensors.
+
+class SistemaMonitoratge:
+    def __init__(self):
+        self.sensors = {}
+
+    def afegir_sensor(self, sensor):
+        if sensor.nom in self.sensors:
+                raise ValueError("Ja existeix aquest sensor")
+        self.sensors[sensor.nom] = sensor
+
+# Exercici 2 - Bàsic - Delegar el registre
+# Afegeix registrar(nom, valor), que busca el sensor i crida el seu registrar.
+# Si el nom és desconegut, llança ValueError sense crear cap sensor.
+# Registra 20.0 i 24.0 a T1, i 50.0 a H1.
+# Mostra les últimes lectures. Sortides esperades. 24.0 i 50.0
+# Intenta registrar 3.3 a V1 i "error" a T1, captura cada ValueError i
+# mostra Registre rebutjat per cada intent. T1 ha de conservar 24.0.
+# Cas límit. La validació numèrica es delega al Sensor corresponent.
+
+    def registrar(self,nom,valor):
+        if nom not in self.sensors:
+                raise ValueError("No existeix")
+        self.sensors[nom].registrar(valor)
+            
+
+# Exercici 3 - Intermedi - Produir un resum
+# Afegeix resum(). Retorna una llista de diccionaris amb les claus sensor,
+# unitat i valor. valor és l'última lectura o None si l'històric és buit.
+# Conserva l'ordre d'incorporació dels sensors.
+# En un sistema nou, afegeix T1 en °C i H1 en %, i registra 22.5 a T1.
+# Sortida esperada
+# [{'sensor': 'T1', 'unitat': '°C', 'valor': 22.5},
+#  {'sensor': 'H1', 'unitat': '%', 'valor': None}]
+# Cas límit. El resum d'un sistema sense sensors és [].
+# Dibuixa també les dues classes i una associació amb 0..* al costat Sensor.
+# Explica que un sistema pot contenir zero o diversos sensors.
+
+    def resum(self):
+        llista =[]
+        for sensor in self.sensors.values():
+            llista.append({
+                "sensor": sensor.nom,
+                "unitat": sensor.unitat,
+                "valor": sensor.ultima_lectura(),
+            })
+        return llista
+
+
+# Exercici 4 - Repte opcional - Seleccionar alarmes
+# Afegeix alarmes(unitat, llindar). Retorna els noms dels sensors de la unitat
+# indicada amb última lectura estrictament superior al llindar.
+# Ignora els sensors sense lectures i conserva l'ordre d'incorporació.
+# Dades. T1 (°C, 28.0), T2 (°C, 25.0), H1 (%, 70.0) i T3 (°C, sense lectures).
+# alarmes("°C", 25.0) retorna ['T1'].
+# alarmes("V", 3.0) retorna []. En un sistema buit també retorna [].
+# Cas límit. Una lectura igual al llindar no genera alarma.
+# Raona per què comparem només mesures amb la mateixa unitat.
+
+
+def main():
+    print("Exercici 1:")
+    sistema_A = SistemaMonitoratge()
+    print(list(sistema_A.sensors))
+    temperatura = Sensor("T1", "ºC")
+    humitat = Sensor("H1", "%")
+    sistema_A.afegir_sensor(temperatura)
+    sistema_A.afegir_sensor(humitat)
+    print(list(sistema_A.sensors))
+    try:
+        sistema_A.afegir_sensor(temperatura)
+    except ValueError:
+        print(f"El sensor {temperatura.nom}, ja està dins del sistema de monitoratge")
+
+    print("Excerici 2:")
+    sistema_A.registrar("T1", 20)
+    sistema_A.registrar("T1", 24)
+    sistema_A.registrar("H1", 50)
+    print(temperatura.ultima_lectura())
+    print(humitat.ultima_lectura())
+    try:
+        sistema_A.registrar("V1", 3.3)
+    except ValueError:
+        print("No existeix V1 dins del sistema")
+    try:
+        sistema_A.registrar("T1", "error")
+    except ValueError:
+        print("Valor invalid per el sensor")
+
+    print("Excercici 3:")
+    print(sistema_A.resum())
+    sistema_B = SistemaMonitoratge()
+    print(sistema_B.resum())
+
+
+
+if __name__ == "__main__":
+    main()
