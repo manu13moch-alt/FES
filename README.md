@@ -1,2 +1,2 @@
 # FES
-#exercicis de Fonaments de Enginyeria del Software per Manu Moya
+# exercicis de Fonaments de Enginyeria del Software per Manu Moya
